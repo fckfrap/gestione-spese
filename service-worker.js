@@ -1,10 +1,9 @@
-const CACHE_NAME = "gestione-spese-v7-3-0";
+const CACHE_NAME = "mywallet-v1-beta-1";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./style.css",
   "./script.js",
-  "./supabase-client.js",
   "./manifest.json",
   "./logo.svg",
   "./icons/icon-192.png",
@@ -24,7 +23,7 @@ self.addEventListener("activate", event => {
     caches.keys()
       .then(keys => Promise.all(
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key => key !== CACHE_NAME && (key.startsWith("mywallet-") || key.startsWith("gestione-spese-")))
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
