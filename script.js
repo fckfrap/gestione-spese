@@ -58,7 +58,8 @@ function normalize(raw){
 }
 const savedWallet=localStorage.getItem(STORAGE_KEY);
 const legacyWallet=savedWallet===null?localStorage.getItem(OLD_KEY):null;
-let state=normalize(JSON.parse(savedWallet??legacyWallet??"null"));
+let state;
+try{state=normalize(JSON.parse(savedWallet??legacyWallet??"null"));}catch(error){alert("Archivio locale non leggibile. Nessun dato è stato sovrascritto.");throw error;}
 let calendarDate=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let lastActivity=Date.now();
 let currentSection="dashboard";
@@ -91,6 +92,7 @@ function hashPin(pin){
 function isLocked(){return !!state.settings.pinHash && $("lockScreen").classList.contains("hidden")===false}
 function showLock(){
   if(!state.settings.pinHash)return;
+  $("modal").classList.add("hidden");
   $("lockScreen").classList.remove("hidden");$("app").classList.add("hidden");$("lockPin").value="";$("lockError").textContent="";
 }
 function unlock(){
@@ -174,7 +176,9 @@ const TITLES={
   settings:["Impostazioni","Privacy, backup, tema e sicurezza."]
 };
 function showSection(id){
+  if(!TITLES[id]||!$(id))return;
   currentSection=id;
+  window.scrollTo(0,0);
   document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.section===id));
   document.querySelectorAll(".mobile-nav-item").forEach(b=>b.classList.toggle("active",b.dataset.mobileTarget===id));
@@ -554,7 +558,7 @@ function pinSetup(){
   if(state.settings.pinHash){
     openModal(`<h2>Gestione PIN</h2><p class="modal-sub">Puoi cambiare o rimuovere il PIN.</p><div class="pin-actions"><button class="btn primary" id="changePin">Cambia PIN</button><button class="btn danger" id="removePin">Rimuovi PIN</button></div>`);
     $("changePin").onclick=()=>pinForm();$("removePin").onclick=()=>{if(confirm("Rimuovere la protezione PIN?")){state.settings.pinHash="";save();$("modal").classList.add("hidden");renderSettings();toast("PIN rimosso")}};
-  }else pinSetup();
+  }else pinForm();
 }
 function pinForm(){
   openModal(`<h2>Imposta PIN</h2><p class="modal-sub">Usa un PIN da 4 a 8 cifre. Il PIN serve a bloccare l'app su questo browser.</p><form id="pinForm"><label>Nuovo PIN<input id="p1" class="input pin-input" inputmode="numeric" maxlength="8" type="password" pattern="[0-9]{4,8}" required></label><label>Conferma PIN<input id="p2" class="input pin-input" inputmode="numeric" maxlength="8" type="password" pattern="[0-9]{4,8}" required></label><div class="modal-actions"><button type="button" class="btn secondary" id="cancelModal">Annulla</button><button class="btn primary">Salva PIN</button></div></form>`);
