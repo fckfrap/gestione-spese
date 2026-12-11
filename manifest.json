@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Gestione Spese",
-  "short_name": "Gestione Spese",
+  "name": "myWallet",
+  "short_name": "myWallet",
   "description": "Gestione personale delle spese, entrate e risparmi.",
   "lang": "it-IT",
   "start_url": "./",
@@ -11,8 +11,8 @@
     "standalone",
     "browser"
   ],
-  "background_color": "#f6f8fc",
-  "theme_color": "#0f172a",
+  "background_color": "#101214",
+  "theme_color": "#101214",
   "orientation": "portrait-primary",
   "categories": [
     "finance",
