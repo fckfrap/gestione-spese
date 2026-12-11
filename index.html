@@ -54,7 +54,7 @@
   </nav>
   <div class="sidebar-bottom">
     <button class="nav-btn" data-section="settings">⚙ <span>Impostazioni</span></button>
-    <button id="lockBtn" class="side-action">🔒 <span>Blocca app</span></button>
+    
   </div>
 </aside>
 
@@ -219,7 +219,7 @@
 <section id="settings" class="section">
   <div class="section-toolbar"><div><h2>Impostazioni</h2><p>Privacy, backup, tema e sicurezza.</p></div></div>
   <div class="settings-grid">
-    <div class="panel settings-card"><h3>🔐 Protezione PIN</h3><p>Blocca l'app quando vuoi. Il PIN è locale al browser.</p><div class="setting-row"><span id="pinStatus">PIN non attivo</span><button id="pinToggle" class="btn secondary">Configura PIN</button></div><div class="setting-row"><span>Blocca automaticamente</span><select id="autoLock" class="input small-select"><option value="0">Mai</option><option value="5">Dopo 5 minuti</option><option value="15">Dopo 15 minuti</option><option value="30">Dopo 30 minuti</option></select></div></div>
+    <div class="panel settings-card"><h3>🔐 Protezione PIN</h3><p>Blocca l'app quando vuoi. Il PIN è locale al browser.</p><div class="setting-row"><span id="pinStatus">PIN non attivo</span><button id="lockBtn" class="btn secondary">Blocca app</button><button id="pinToggle" class="btn secondary">Configura PIN</button></div><div class="setting-row"><span>Blocca automaticamente</span><select id="autoLock" class="input small-select"><option value="0">Mai</option><option value="5">Dopo 5 minuti</option><option value="15">Dopo 15 minuti</option><option value="30">Dopo 30 minuti</option></select></div></div>
     <div class="panel settings-card"><h3>💾 Backup locale</h3><p>Esporta tutti i dati in un file JSON o ripristina un backup precedente.</p><div class="settings-actions"><button id="exportBtn" class="btn secondary">Esporta backup</button><label class="btn secondary file-btn">Importa backup<input id="importFile" type="file" accept=".json"></label></div></div>
     <div class="panel settings-card"><h3>🎨 Aspetto</h3><p>Personalizza la modalità dell'app.</p><div class="setting-row"><span>Modalità</span><select id="themeSelect" class="input small-select"><option value="light">Chiara</option><option value="dark">Scura</option></select></div></div>
     <div class="panel settings-card pwa-install-card" id="pwaInstallCard" hidden>
