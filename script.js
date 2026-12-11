@@ -1,6 +1,6 @@
-const VERSION="7.3.0";
-const STORAGE_KEY="expenseAppData";
-const BACKUP_KEY="expenseAppBackups";
+const VERSION="1.0.0-beta.1";
+const STORAGE_KEY="myWalletData";
+const BACKUP_KEY="myWalletBackups";
 const OLD_KEY="expenseAppData";
 
 const DEFAULT_CATEGORIES={
@@ -30,7 +30,7 @@ function defaultState(){
     receipts:[],
     netWorthHistory:[],
     categories:JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
-    settings:{dark:false,pinHash:"",autoLock:0},
+    settings:{dark:true,pinHash:"",autoLock:0},
     meta:{lastGenerated:{}}
   };
 }
@@ -56,7 +56,9 @@ function normalize(raw){
   s.recurring=s.recurring.map(r=>({...r,id:r.id||uid(),type:r.type||"income",frequency:r.frequency||"monthly",day:Number(r.day)||1,startDate:r.startDate||r.start_date||today(),active:r.active!==false,category:r.category||"Altro",method:r.method||"Bonifico",accountId:r.accountId||"main"}));
   return s;
 }
-let state=normalize(JSON.parse(localStorage.getItem(STORAGE_KEY)||"null"));
+const savedWallet=localStorage.getItem(STORAGE_KEY);
+const legacyWallet=savedWallet===null?localStorage.getItem(OLD_KEY):null;
+let state=normalize(JSON.parse(savedWallet??legacyWallet??"null"));
 let calendarDate=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let lastActivity=Date.now();
 let currentSection="dashboard";
@@ -64,7 +66,7 @@ let currentSection="dashboard";
 function save(){
   state.version=VERSION;
   localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
-  if(window.SupabaseSync) window.SupabaseSync.queueSave(state);
+
 }
 function backup(){
   const arr=JSON.parse(localStorage.getItem(BACKUP_KEY)||"[]");
@@ -175,6 +177,7 @@ function showSection(id){
   currentSection=id;
   document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.section===id));
+  document.querySelectorAll(".mobile-nav-item").forEach(b=>b.classList.toggle("active",b.dataset.mobileTarget===id));
   $("pageTitle").textContent=TITLES[id][0];$("pageSubtitle").textContent=TITLES[id][1];
   if(id==="calendar")renderCalendar();
 }
@@ -183,31 +186,6 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 
 
 
-async function createDesktopBackup(reason="manuale"){
-  if(!window.desktopAPI) return false;
-  let payload=null;
-  try { payload=JSON.parse(localStorage.getItem("expenseAppData")||"null"); } catch(e) {}
-  if(!payload) return false;
-  const r=await window.desktopAPI.saveBackup(payload,reason);
-  if(r?.ok) return true;
-  return false;
-}
-async function showBackupManager(){
-  if(!window.desktopAPI){toast("Disponibile nella versione desktop","info");return;}
-  const list=await window.desktopAPI.listBackups();
-  const rows=list.map((b,i)=>`<div class="backup-row"><div><b>${esc(b.name)}</b><small>${new Date(b.modified).toLocaleString("it-IT")} · ${(b.size/1024).toFixed(1)} KB</small></div><button class="mini-btn" data-restore-backup="${i}">Ripristina</button></div>`).join("");
-  openModal(`<h2>Backup automatici</h2><p class="modal-sub">L'app crea automaticamente un backup all'avvio e conserva gli ultimi 15.</p><div class="backup-actions"><button class="btn primary" id="makeBackup">Crea backup ora</button><button class="btn secondary" id="openBackupFolder">Apri cartella</button></div><div class="backup-list">${rows||"<div class='empty'>Nessun backup.</div>"}</div>`);
-  $("makeBackup").onclick=async()=>{if(await createDesktopBackup("manuale")){toast("Backup creato","success");showBackupManager()}};
-  $("openBackupFolder").onclick=()=>window.desktopAPI.openBackupFolder();
-  $("modal").querySelectorAll("[data-restore-backup]").forEach(btn=>btn.onclick=async()=>{
-    const b=list[Number(btn.dataset.restoreBackup)]; if(!b)return;
-    if(!confirm("Ripristinare questo backup? I dati attuali verranno sostituiti."))return;
-    const r=await window.desktopAPI.restoreBackup(b.path);
-    if(r?.ok){localStorage.setItem("expenseAppData",JSON.stringify(r.payload));location.reload();}
-    else alert("Impossibile ripristinare il backup.");
-  });
-}
-if(window.desktopAPI) window.desktopAPI.onBackupRequest((reason)=>createDesktopBackup(reason||"automatico-avvio"));
 
 function renderToday(){
   const d=today(), ts=state.transactions.filter(t=>t.date===d), ni=income(ts), ne=expense(ts);
@@ -457,7 +435,8 @@ function renderCategories(){
 }
 function renderChangelog(){
   $("changelogContent").innerHTML=[
-    ["7.3.0","Account e sincronizzazione cloud",["Accesso tramite account Supabase","Sincronizzazione dei dati finanziari tra dispositivi","Salvataggio locale mantenuto come cache e fallback","Gestione account dalle Impostazioni","PIN e blocco automatico mantenuti locali"]],
+    ["1.0.0 Beta 1","myWallet: architettura locale",["Dati separati dalla versione precedente","Nessun account o sincronizzazione cloud","Interfaccia mobile con tema smeraldo"]],
+    ["7.3.0","Storico Gestione Spese",["Accesso tramite account Supabase","Sincronizzazione dei dati finanziari tra dispositivi","Salvataggio locale mantenuto come cache e fallback","Gestione account dalle Impostazioni","PIN e blocco automatico mantenuti locali"]],
     ["7.2.6","Correzione installazione PWA",["Corretto il pulsante Installa Gestione Spese nelle Impostazioni","Su iPhone e iPad il pulsante mostra una guida passo passo per Aggiungi alla schermata Home","Su browser compatibili mantiene l’installazione nativa tramite beforeinstallprompt","Aggiunta una procedura di fallback quando il browser non espone il comando di installazione"]],
      ["7.2.5","PWA installabile e aggiornamenti affidabili",["Manifest PWA rifinito con modalità standalone e metadati dedicati","Installazione guidata dalle Impostazioni","Pulsante + mobile con scelta tra Spesa, Entrata e Ricorrente","Service Worker con cache versionata e aggiornamenti più affidabili","Supporto offline dei file statici"]],
     ["7.2.4","Ottimizzazione comandi mobile",["Rimossi i comandi rapidi superiori dalla versione mobile","Mantenuti i comandi rapidi nella versione desktop","Pulsante + centrale come punto unico per le nuove operazioni"]],
@@ -484,14 +463,7 @@ function renderSettings(){
   $("pinToggle").textContent=state.settings.pinHash?"Cambia/Rimuovi PIN":"Configura PIN";
   $("autoLock").value=String(state.settings.autoLock||0);$("themeSelect").value=state.settings.dark?"dark":"light";
   document.body.classList.toggle("dark",!!state.settings.dark);$("themeBtn").textContent=state.settings.dark?"☾":"☀";
-  const cloudStatus=$("cloudStatus"), cloudUser=$("cloudUser"), cloudLogout=$("cloudLogout");
-  if(cloudStatus){
-    if(!SupabaseSync.configured()){ cloudStatus.textContent="Non configurato"; cloudStatus.className="cloud-status warn"; }
-    else if(SupabaseSync.isAuthenticated()){ cloudStatus.textContent="Sincronizzazione attiva"; cloudStatus.className="cloud-status ok"; }
-    else { cloudStatus.textContent="Non collegato"; cloudStatus.className="cloud-status warn"; }
-  }
-  if(cloudUser) cloudUser.textContent=SupabaseSync.user()?.email||"";
-  if(cloudLogout) cloudLogout.hidden=!SupabaseSync.isAuthenticated();
+
 }
 
 function openModal(content){$("modalContent").innerHTML=content;$("modal").classList.remove("hidden")}
@@ -582,7 +554,7 @@ function pinSetup(){
   if(state.settings.pinHash){
     openModal(`<h2>Gestione PIN</h2><p class="modal-sub">Puoi cambiare o rimuovere il PIN.</p><div class="pin-actions"><button class="btn primary" id="changePin">Cambia PIN</button><button class="btn danger" id="removePin">Rimuovi PIN</button></div>`);
     $("changePin").onclick=()=>pinForm();$("removePin").onclick=()=>{if(confirm("Rimuovere la protezione PIN?")){state.settings.pinHash="";save();$("modal").classList.add("hidden");renderSettings();toast("PIN rimosso")}};
-  }else pinForm();
+  }else pinSetup();
 }
 function pinForm(){
   openModal(`<h2>Imposta PIN</h2><p class="modal-sub">Usa un PIN da 4 a 8 cifre. Il PIN serve a bloccare l'app su questo browser.</p><form id="pinForm"><label>Nuovo PIN<input id="p1" class="input pin-input" inputmode="numeric" maxlength="8" type="password" pattern="[0-9]{4,8}" required></label><label>Conferma PIN<input id="p2" class="input pin-input" inputmode="numeric" maxlength="8" type="password" pattern="[0-9]{4,8}" required></label><div class="modal-actions"><button type="button" class="btn secondary" id="cancelModal">Annulla</button><button class="btn primary">Salva PIN</button></div></form>`);
@@ -591,9 +563,9 @@ function pinForm(){
 }
 
 function exportData(){
-  backup();const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`gestione-spese-v${VERSION}-backup.json`;a.click();URL.revokeObjectURL(a.href);toast("Backup esportato","success")
+  backup();const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`myWallet-v${VERSION}-backup.json`;a.click();URL.revokeObjectURL(a.href);toast("Backup esportato","success")
 }
-$("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const imported=normalize(JSON.parse(r.result));backup();state=imported;save();renderAll();toast("Backup importato","success")}catch(err){alert("File non valido.")}};r.readAsText(f)};
+$("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const raw=JSON.parse(r.result);if(!raw||!Array.isArray(raw.transactions)||!Array.isArray(raw.accounts))throw new Error("Backup non valido");const imported=normalize(raw);backup();state=imported;save();renderAll();toast("Backup importato","success")}catch(err){alert("File non valido.")}};r.readAsText(f);e.target.value=""};
 $("exportBtn").onclick=exportData;
 $("resetBtn").onclick=()=>{if(confirm("ATTENZIONE: cancellerai tutti i dati locali. Continuare?")&&confirm("Sei sicuro? Questa operazione non è annullabile senza un backup.")){backup();state=defaultState();save();renderAll();toast("Dati cancellati")}};
 $("pinToggle").onclick=pinSetup;
@@ -604,69 +576,17 @@ $("themeBtn").onclick=()=>{state.settings.dark=!state.settings.dark;save();rende
 $("unlockBtn").onclick=unlock;$("lockPin").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
 $("lockBtn").onclick=()=>{if(state.settings.pinHash)showLock();else pinForm()};
 
-function showCloudError(message){ toast("Sincronizzazione non riuscita: "+message,"info"); }
-function showAuthScreen(){
-  const el=$("authScreen"); if(!el)return;
-  el.classList.remove("hidden"); $("app").classList.add("hidden");
-}
-function hideAuthScreen(){ const el=$("authScreen"); if(el)el.classList.add("hidden"); $("app").classList.remove("hidden"); }
-function setAuthMode(mode){
-  $("authTitle").textContent=mode==="signup"?"Crea il tuo account":"Accedi a Gestione Spese";
-  $("authSubmit").textContent=mode==="signup"?"Crea account":"Accedi";
-  $("authSwitch").textContent=mode==="signup"?"Hai già un account? Accedi":"Non hai ancora un account? Registrati";
-  $("authSwitch").dataset.mode=mode==="signup"?"signin":"signup";
-  $("authMessage").textContent="";
-  $("authForm").dataset.mode=mode;
-}
-async function handleAuth(e){
-  e.preventDefault();
-  const email=$("authEmail").value.trim(), password=$("authPassword").value;
-  if(!email||password.length<6){$("authMessage").textContent="Inserisci un'email valida e una password di almeno 6 caratteri.";return}
-  const mode=$("authForm").dataset.mode||"signin";
-  const btn=$("authSubmit");btn.disabled=true;$("authMessage").textContent="Connessione in corso…";
-  try{
-    const result=mode==="signup"?await SupabaseSync.signUp(email,password):await SupabaseSync.signIn(email,password);
-    if(mode==="signup" && !result?.access_token){
-      $("authMessage").textContent="Account creato. Controlla l'email per confermare l'indirizzo, poi accedi.";
-      setAuthMode("signin");
-    }else{
-      state=normalize(await SupabaseSync.pullState(state));
-      localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
-      hideAuthScreen();renderAll();toast("Account collegato","success");
-    }
-  }catch(err){ $("authMessage").textContent=err.message||"Impossibile completare l'operazione."; }
-  finally{btn.disabled=false}
-}
-$("authForm")?.addEventListener("submit",handleAuth);
-$("authSwitch")?.addEventListener("click",()=>setAuthMode($("authSwitch").dataset.mode||"signup"));
-$("cloudLogout")?.addEventListener("click",async()=>{if(!confirm("Scollegare questo account da Gestione Spese?"))return;await SupabaseSync.signOut();renderSettings();showAuthScreen();setAuthMode("signin");});
-window.addEventListener("supabase-sync",e=>{const el=$("syncIndicator");if(!el)return;el.textContent=e.detail.ok?"Cloud sincronizzato":"Errore sincronizzazione";el.className=e.detail.ok?"sync-indicator ok":"sync-indicator warn";});
-
 function bindActions(){
   $("quickExpense").onclick=()=>openTransaction(null,"expense");
   $("quickIncome").onclick=()=>openTransaction(null,"income");
   $("quickRecurring").onclick=()=>openRecurring();
-  document.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{const a=b.dataset.action;if(a==="backup-manager")showBackupManager();if(a==="new-expense")openTransaction(null,"expense");if(a==="new-account")openAccount();if(a==="new-budget")openBudget();if(a==="new-goal")openGoal();if(a==="new-recurring")openRecurring();if(a==="new-category")openCategory();if(a==="new-subscription")openSubscription();if(a==="new-debt")openDebt();if(a==="new-receipt")openReceipt()});
+  document.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{const a=b.dataset.action;if(a==="new-expense")openTransaction(null,"expense");if(a==="new-account")openAccount();if(a==="new-budget")openBudget();if(a==="new-goal")openGoal();if(a==="new-recurring")openRecurring();if(a==="new-category")openCategory();if(a==="new-subscription")openSubscription();if(a==="new-debt")openDebt();if(a==="new-receipt")openReceipt()});
 }
 bindActions();
 
 async function init(){
   // Preserve previous local data and create a backup before first migration.
-  if(state.version!==VERSION){backup();state.version=VERSION;localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
-  const cloud=await SupabaseSync.init();
-  if(cloud.configured && !cloud.authenticated){
-    showAuthScreen();
-    return;
-  }
-  if(cloud.authenticated){
-    try{
-      state=normalize(await SupabaseSync.pullState(state));
-      localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
-    }catch(err){
-      console.error("Cloud pull:",err);
-      showCloudError(err.message);
-    }
-  }
+  if(state.version!==VERSION){backup();} save();
   if(state.settings.pinHash)showLock();
   else {$("app").classList.remove("hidden");renderAll()}
 }
