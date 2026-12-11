@@ -2,42 +2,25 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#3568d4">
-<title>Gestione Spese · v7.3.0</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>myWallet · v1.0.0 Beta 1</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" href="logo.svg">
 <link rel="stylesheet" href="style.css">
 
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#101214">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Gestione Spese">
+<meta name="apple-mobile-web-app-title" content="myWallet">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
-<div id="authScreen" class="auth-screen hidden">
-  <div class="auth-card">
-    <img src="logo.svg" class="auth-logo" alt="Gestione Spese">
-    <h1 id="authTitle">Accedi a Gestione Spese</h1>
-    <p class="auth-sub">Accedi per sincronizzare automaticamente i tuoi dati tra PC, smartphone e tablet.</p>
-    <form id="authForm" data-mode="signin">
-      <label>Email<input id="authEmail" class="input" type="email" autocomplete="email" required></label>
-      <label>Password<input id="authPassword" class="input" type="password" autocomplete="current-password" minlength="6" required></label>
-      <button id="authSubmit" class="btn primary full">Accedi</button>
-    </form>
-    <button id="authSwitch" class="text-btn auth-switch" data-mode="signup">Non hai ancora un account? Registrati</button>
-    <div id="authMessage" class="auth-message"></div>
-    <small class="auth-note">I dati finanziari vengono associati al tuo account. Il PIN dell'app rimane locale sul dispositivo.</small>
-  </div>
-</div>
-
 <div id="lockScreen" class="lock-screen hidden">
   <div class="lock-card">
-    <img src="logo.svg" class="lock-logo" alt="Gestione Spese">
-    <h1>Gestione Spese</h1>
+    <img src="logo.svg" class="lock-logo" alt="myWallet">
+    <h1>myWallet</h1>
     <p>Inserisci il PIN per accedere ai tuoi dati.</p>
     <input id="lockPin" class="input pin-input" inputmode="numeric" maxlength="8" type="password" placeholder="PIN">
     <button id="unlockBtn" class="btn primary full">Sblocca</button>
@@ -48,8 +31,8 @@
 <div id="app" class="app hidden">
 <aside class="sidebar">
   <div class="brand">
-    <img src="logo.svg" class="app-logo" alt="Gestione Spese">
-    <div><strong>Gestione Spese</strong><span>Personale</span></div>
+    <img src="logo.svg" class="app-logo" alt="myWallet">
+    <div><strong>myWallet</strong><span>Personale</span></div>
   </div>
   <nav id="nav">
     <button class="nav-btn active" data-section="dashboard">⌂ <span>Dashboard</span></button>
@@ -78,7 +61,7 @@
 <main class="main">
 <header class="topbar">
   <div>
-    <p class="eyebrow">GESTIONE FINANZIARIA PERSONALE</p>
+    <div class="wallet-brand"><strong><span>my</span>Wallet</strong><button class="btn secondary" data-go="settings" aria-label="Impostazioni">⚙</button></div>
     <h1 id="pageTitle">Dashboard</h1>
     <p id="pageSubtitle">Una panoramica chiara delle tue finanze.</p>
   </div>
@@ -91,6 +74,7 @@
 </header>
 
 <section id="dashboard" class="section active">
+<div class="wallet-menu"><button class="btn secondary" data-go="alerts">Avvisi</button><button class="btn secondary" data-go="recurring">Ricorrenti</button><button class="btn secondary" data-go="budgets">Budget</button><button class="btn secondary" data-go="goals">Obiettivi</button><button class="btn secondary" data-go="analytics">Analisi</button><button class="btn secondary" data-go="networth">Patrimonio</button><button class="btn secondary" data-go="subscriptions">Abbonamenti</button><button class="btn secondary" data-go="debts">Debiti</button><button class="btn secondary" data-go="receipts">Ricevute</button><button class="btn secondary" data-go="report">Report</button><button class="btn secondary" data-go="categories">Categorie</button><button class="btn secondary" data-go="changelog">Changelog</button></div>
   <div class="today-strip panel">
     <div><span class="today-kicker">OGGI</span><h2>La tua situazione</h2><p id="todaySummary">Aggiornamento automatico.</p></div>
     <div class="today-stats">
@@ -228,46 +212,45 @@
 </section>
 
 <section id="changelog" class="section">
-  <div class="section-toolbar"><div><h2>Changelog</h2><p>Cronologia delle versioni, direttamente nell'app.</p></div><span class="current-version">v7.3.0</span></div>
+  <div class="section-toolbar"><div><h2>Changelog</h2><p>Cronologia delle versioni, direttamente nell'app.</p></div><span class="current-version">v1.0.0 Beta 1</span></div>
   <div class="timeline" id="changelogContent"></div>
 </section>
 
-<section id="settings" class="section"><div class="panel backup-panel"><div><h2>Backup dati</h2><p>La versione desktop crea automaticamente un punto di ripristino all'avvio. Puoi crearne uno manualmente o ripristinarne uno precedente.</p></div><button class="btn primary" data-action="backup-manager">Gestisci backup</button></div>
+<section id="settings" class="section">
   <div class="section-toolbar"><div><h2>Impostazioni</h2><p>Privacy, backup, tema e sicurezza.</p></div></div>
   <div class="settings-grid">
     <div class="panel settings-card"><h3>🔐 Protezione PIN</h3><p>Blocca l'app quando vuoi. Il PIN è locale al browser.</p><div class="setting-row"><span id="pinStatus">PIN non attivo</span><button id="pinToggle" class="btn secondary">Configura PIN</button></div><div class="setting-row"><span>Blocca automaticamente</span><select id="autoLock" class="input small-select"><option value="0">Mai</option><option value="5">Dopo 5 minuti</option><option value="15">Dopo 15 minuti</option><option value="30">Dopo 30 minuti</option></select></div></div>
-    <div class="panel settings-card cloud-card"><h3>☁️ Sincronizzazione cloud</h3><p>Collega un account per usare gli stessi dati su PC, smartphone e tablet.</p><div class="setting-row"><span id="cloudStatus" class="cloud-status">Non collegato</span><span id="cloudUser" class="muted-line"></span></div><div class="settings-actions"><button id="cloudLogout" class="btn secondary" hidden>Disconnetti account</button></div><small id="syncIndicator" class="sync-indicator">I dati locali restano disponibili anche durante la configurazione.</small></div>
     <div class="panel settings-card"><h3>💾 Backup locale</h3><p>Esporta tutti i dati in un file JSON o ripristina un backup precedente.</p><div class="settings-actions"><button id="exportBtn" class="btn secondary">Esporta backup</button><label class="btn secondary file-btn">Importa backup<input id="importFile" type="file" accept=".json"></label></div></div>
     <div class="panel settings-card"><h3>🎨 Aspetto</h3><p>Personalizza la modalità dell'app.</p><div class="setting-row"><span>Modalità</span><select id="themeSelect" class="input small-select"><option value="light">Chiara</option><option value="dark">Scura</option></select></div></div>
     <div class="panel settings-card pwa-install-card" id="pwaInstallCard" hidden>
       <h3>📱 Installa l'app</h3>
-      <p>Usa Gestione Spese dalla schermata Home con un'esperienza simile a un'app.</p>
-      <button id="pwaInstallBtn" class="btn primary" hidden>Installa Gestione Spese</button>
+      <p>Usa myWallet dalla schermata Home con un'esperienza simile a un'app.</p>
+      <button id="pwaInstallBtn" class="btn primary" hidden>Installa myWallet</button>
       <small id="pwaInstallHint" class="setting-hint"></small>
     </div>
     <div class="panel settings-card danger-zone"><h3>⚠ Zona dati</h3><p>Queste operazioni modificano i dati locali. Esporta prima un backup.</p><button id="resetBtn" class="btn danger">Cancella tutti i dati</button></div>
   </div>
 </section>
 
-<footer class="app-footer"><span>Gestione Spese · v7.3.0</span><span>Sincronizzazione cloud disponibile</span></footer>
+<footer class="app-footer"><span>myWallet · v1.0.0 Beta 1</span><span>Dati sul dispositivo</span></footer>
 </main>
 </div>
 
 <div id="modal" class="modal hidden"><div class="modal-card"><button id="modalClose" class="modal-close">×</button><div id="modalContent"></div></div></div>
 <div id="toast" class="toast hidden"></div>
-<script src="supabase-client.js"></script>
+
 <script src="script.js"></script>
 
 <nav class="mobile-bottom-nav" aria-label="Navigazione mobile">
   <button class="mobile-nav-item active" data-mobile-target="dashboard"><span>⌂</span><small>Home</small></button>
-  <button class="mobile-nav-item" data-mobile-target="analytics"><span>◔</span><small>Analisi</small></button>
+  <button class="mobile-nav-item" data-mobile-target="accounts"><span>▣</span><small>Conti</small></button>
   <button class="mobile-nav-add" data-action="new-expense" aria-label="Aggiungi transazione"><span>＋</span></button>
   <button class="mobile-nav-item" data-mobile-target="transactions"><span>☷</span><small>Movimenti</small></button>
-  <button class="mobile-nav-item" data-mobile-target="settings"><span>⚙</span><small>Altro</small></button>
+  <button class="mobile-nav-item" data-mobile-target="calendar"><span>▦</span><small>Calendario</small></button>
 </nav>
 
 <script>
-/* v7.3.0 — PWA mobile
+/* v1.0.0 Beta 1 — PWA mobile
    - Navigation remains independent from the main app initialization.
    - The central + opens a choice between expense, income and recurring.
    - PWA installation is exposed from Settings when supported. */
@@ -279,20 +262,7 @@
     settings:["Impostazioni","Privacy, backup, tema e sicurezza."]
   };
 
-  function mobileGo(target){
-    const section=document.getElementById(target);
-    if(!section) return;
-    document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===target));
-    document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.section===target));
-    document.querySelectorAll(".mobile-nav-item").forEach(b=>b.classList.toggle("active",b.dataset.mobileTarget===target));
-    const title=document.getElementById("pageTitle");
-    const subtitle=document.getElementById("pageSubtitle");
-    if(titles[target] && title && subtitle){
-      title.textContent=titles[target][0];
-      subtitle.textContent=titles[target][1];
-    }
-    window.scrollTo({top:0,behavior:"smooth"});
-  }
+  function mobileGo(target){if(typeof showSection==="function")showSection(target);window.scrollTo(0,0);}
 
   function openAddMenu(){
     const content = `
@@ -337,12 +307,12 @@
   let deferredInstallPrompt=null;
   function openPWAInstallGuide(platform){
     const isIOSGuide=platform==="ios";
-    const title=isIOSGuide ? "Installa Gestione Spese su iPhone/iPad" : "Installa Gestione Spese";
+    const title=isIOSGuide ? "Installa myWallet su iPhone/iPad" : "Installa myWallet";
     const body=isIOSGuide
-      ? `<div class="install-guide"><p>Su iPhone e iPad l'installazione non può essere avviata direttamente dal sito.</p><ol><li>Tocca <strong>Condividi</strong> <span aria-label="Condividi">⬆️</span> in Safari.</li><li>Scorri il menu e scegli <strong>Aggiungi alla schermata Home</strong>.</li><li>Conferma con <strong>Aggiungi</strong>.</li></ol><p class="modal-sub">Dopo l'aggiunta troverai Gestione Spese tra le app della schermata Home.</p></div>`
+      ? `<div class="install-guide"><p>Su iPhone e iPad l'installazione non può essere avviata direttamente dal sito.</p><ol><li>Tocca <strong>Condividi</strong> <span aria-label="Condividi">⬆️</span> in Safari.</li><li>Scorri il menu e scegli <strong>Aggiungi alla schermata Home</strong>.</li><li>Conferma con <strong>Aggiungi</strong>.</li></ol><p class="modal-sub">Dopo l'aggiunta troverai myWallet tra le app della schermata Home.</p></div>`
       : `<div class="install-guide"><p>Il browser non ha fornito il comando di installazione automatica.</p><ol><li>Apri il menu del browser.</li><li>Scegli <strong>Installa app</strong> oppure <strong>Aggiungi alla schermata Home</strong>.</li><li>Conferma l'installazione.</li></ol><p class="modal-sub">Se il comando non compare, aggiorna la pagina e riprova.</p></div>`;
     if(typeof openModal==="function") openModal(`<h2>${title}</h2>${body}`);
-    else if(hint) hint.textContent=isIOSGuide
+    else if(document.getElementById("pwaInstallHint")) document.getElementById("pwaInstallHint").textContent=isIOSGuide
       ? "Safari → Condividi → Aggiungi alla schermata Home."
       : "Apri il menu del browser e scegli Installa app o Aggiungi alla schermata Home.";
   }
